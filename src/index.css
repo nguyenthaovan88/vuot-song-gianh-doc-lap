@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sea-deep: #0b3a5b;
+    --sea-mid: #136b8a;
+    --sea-shallow: #3fb6b2;
+    --foam: #e8fbff;
+    --parchment: #f3e2b8;
+    --parchment-light: #fbf1d6;
+    --parchment-dark: #c9a46a;
+    --ink: #3b2a1a;
+    --gold: #ffc94a;
+    --gold-dark: #c98a12;
+    --danger: #e5484d;
+    --success: #3ccf7a;
+    --radius-card: 1rem;
+    --shadow-soft: 0 8px 24px rgba(11, 58, 91, 0.28);
+  }
+
+  html,
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    background-color: var(--sea-deep);
+    color: var(--ink);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-display {
+    font-family: 'Baloo 2', 'Be Vietnam Pro', sans-serif;
+  }
+}
+
+@keyframes ship-bob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+}
+
+@keyframes wave-drift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(16px);
+  }
+}
+
+@keyframes ripple-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+@keyframes shake-gentle {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes score-pop {
+  0% {
+    transform: translateY(8px) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(-6px) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-30px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes flag-wave {
+  0%,
+  100% {
+    transform: skewY(0deg);
+  }
+  50% {
+    transform: skewY(-4deg);
+  }
+}
+
+@keyframes cloud-drift {
+  0% {
+    transform: translateX(-30px);
+    opacity: 0.14;
+  }
+  50% {
+    transform: translateX(25px);
+    opacity: 0.22;
+  }
+  100% {
+    transform: translateX(-30px);
+    opacity: 0.14;
+  }
+}
+
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-ship-bob {
+  animation: ship-bob 3s ease-in-out infinite;
+}
+
+.animate-wave-drift {
+  animation: wave-drift 6.5s ease-in-out infinite;
+}
+
+.animate-ripple-ring {
+  animation: ripple-ring 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+
+.animate-shake-gentle {
+  animation: shake-gentle 0.22s ease-in-out;
+}
+
+.animate-score-pop {
+  animation: score-pop 1.1s ease-out forwards;
+}
+
+.animate-flag-wave {
+  animation: flag-wave 2.4s ease-in-out infinite;
+}
+
+.animate-cloud-drift {
+  animation: cloud-drift 16s ease-in-out infinite;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wave-drift,
+  .animate-ripple-ring,
+  .animate-flag-wave,
+  .animate-cloud-drift,
+  .animate-float-gentle,
+  .animate-ship-bob {
+    animation: none !important;
+  }
+}
