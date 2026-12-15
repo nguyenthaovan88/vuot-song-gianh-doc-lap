@@ -1,16 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  CheckCircle2,
-  Clock,
-  Eye,
-  Pause,
-  Play,
-  RotateCcw,
-  Ship,
-  Waves,
-  X,
-  XCircle,
-} from 'lucide-react';
+import { Check, Eye, Pause, Play, RotateCcw, Ship, X } from 'lucide-react';
 import { TEAM_FLAGS } from '../data/questions';
 import type { QuestionItem, Team } from '../types/game';
 import { sound } from '../utils/sound';
@@ -196,215 +185,90 @@ export function QuestionModal({
   const timerUrgent = secondsLeft <= 5 && secondsLeft > 0;
   const timerZero = secondsLeft === 0;
 
-  return (
-    <div
-      className="fixed inset-0 z-50 bg-black/72 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="question-modal-title"
-    >
-      {/* Parchment Scroll Container */}
-      <div
-        className={`relative w-full sm:max-w-5xl max-h-[94dvh] flex flex-col bg-[linear-gradient(180deg,var(--parchment-light)_0%,var(--parchment)_100%)] border-[3px] border-[var(--ink)] rounded-t-3xl sm:rounded-3xl shadow-[0_14px_0_#2b1e12,0_24px_56px_rgba(0,0,0,0.55)] overflow-hidden text-[var(--ink)] ${
-          isShakingModal ? 'animate-shake-gentle' : ''
-        }`}
-      >
-        {showConfetti && (
-          <canvas
-            ref={confettiCanvasRef}
-            className="pointer-events-none absolute inset-0 w-full h-full z-30"
-            aria-hidden="true"
-          />
-        )}
 
-        {/* Top Wooden Roller Bar */}
-        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[linear-gradient(180deg,#0e476d_0%,var(--sea-deep)_100%)] text-[var(--foam)] border-b-[3px] border-[var(--ink)] shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-[var(--parchment-light)] border-2 border-[var(--gold)] flex items-center justify-center shrink-0 shadow">
-              <ObjectIcon iconKey={question.iconKey} className="w-8 h-8 sm:w-10 sm:h-10" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs sm:text-sm text-[var(--gold)] font-extrabold">
-                Trạm {question.id}/10 • {question.objectName}
-              </div>
-              <h2
-                id="question-modal-title"
-                className="font-display text-lg sm:text-2xl font-extrabold truncate leading-tight"
-              >
-                Thử thách hải trình
-              </h2>
-            </div>
+  const ring = 2 * Math.PI * 44;
+
+  return (
+    <div className="overlay qm-backdrop" role="dialog" aria-modal="true" aria-labelledby="question-modal-title">
+      <div className={`qm-panel ${isShakingModal ? 'shake' : ''}`}>
+        <span className="qm-rod top" aria-hidden="true" />
+        <span className="qm-rod bottom" aria-hidden="true" />
+        {showConfetti && <canvas ref={confettiCanvasRef} className="qm-confetti" aria-hidden="true" />}
+
+        <header className="qm-head">
+          <div className="qm-medal">
+            <ObjectIcon iconKey={question.iconKey} className="qm-medal-icon" />
+          </div>
+          <div className="qm-title">
+            <div className="qm-kicker">Trạm {question.id}/10 · Thử thách hải trình</div>
+            <h2 id="question-modal-title">{question.objectName}</h2>
+          </div>
+
+          <div className={`qm-timer ${timerZero ? 'zero' : timerUrgent ? 'urgent' : ''} ${timerRunning ? 'running' : ''}`}>
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" className="qm-timer-track" />
+              <circle
+                cx="50"
+                cy="50"
+                r="44"
+                className="qm-timer-fill"
+                strokeDasharray={ring}
+                strokeDashoffset={ring * (1 - timerRatio / 100)}
+              />
+            </svg>
+            <span className="qm-timer-num">{timerZero ? 'Hết' : secondsLeft}</span>
+          </div>
+          <div className="qm-timer-btns">
+            <button type="button" onClick={handleToggleTimer} disabled={isResolved} className={`game-btn small ${timerRunning ? 'gold' : 'navy'}`}>
+              {timerRunning ? <Pause /> : <Play />}
+              <span>{timerRunning ? 'Tạm dừng' : 'Bắt đầu 15s'}</span>
+            </button>
+            <button type="button" onClick={handleResetTimer} disabled={isResolved} className="game-btn small ghost">
+              <RotateCcw />
+              <span>Đặt lại</span>
+            </button>
           </div>
 
           {!isResolved && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[linear-gradient(180deg,#e4b45c_0%,#b57c29_100%)] hover:brightness-110 border-2 border-[var(--ink)] text-[var(--ink)] flex items-center justify-center shadow-[0_2px_0_#3b2a1a] transition cursor-pointer shrink-0"
-              aria-label="Đóng câu hỏi"
-              title="Quay lại bản đồ"
-            >
-              <X className="w-5 h-5" />
+            <button type="button" onClick={onClose} className="brass-btn qm-close" aria-label="Đóng câu hỏi" title="Quay lại bản đồ">
+              <X />
             </button>
           )}
-        </div>
+        </header>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3">
-          {/* 15s Timer Bar */}
-          <div className="rounded-2xl bg-white/80 border-2 border-[var(--parchment-dark)] p-3 sm:p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div className="flex items-center gap-2">
-                <Clock
-                  className={`w-5 h-5 ${
-                    timerZero
-                      ? 'text-[var(--danger)]'
-                      : timerUrgent
-                        ? 'text-amber-600'
-                        : 'text-[var(--sea-deep)]'
-                  }`}
-                />
-                <span className="text-sm sm:text-base font-extrabold text-[var(--sea-deep)]">
-                  Thời gian suy nghĩ:
-                </span>
-                <span
-                  className={`font-display text-2xl sm:text-3xl font-extrabold tabular-nums leading-none ${
-                    timerZero
-                      ? 'text-[var(--danger)]'
-                      : timerUrgent
-                        ? 'text-amber-600'
-                        : 'text-[var(--sea-deep)]'
-                  }`}
-                >
-                  {secondsLeft}s
-                </span>
-                {timerZero && (
-                  <span className="text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-full bg-red-100 border border-[var(--danger)] text-[var(--danger)]">
-                    Hết giờ!
-                  </span>
-                )}
-              </div>
+        <div className="qm-body">
+          <p className="qm-question">{question.question}</p>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleToggleTimer}
-                  disabled={isResolved}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-[var(--ink)] shadow-[0_2px_0_#3b2a1a] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                    timerRunning
-                      ? 'bg-[var(--gold)] text-[var(--ink)]'
-                      : 'bg-[var(--sea-deep)] text-[var(--foam)]'
-                  }`}
-                >
-                  {timerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                  <span>{timerRunning ? 'Tạm dừng' : 'Bắt đầu'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResetTimer}
-                  disabled={isResolved}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border-2 border-[var(--ink)] text-[var(--ink)] text-xs sm:text-sm font-extrabold shadow-[0_2px_0_#3b2a1a] transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Reset 15s</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="h-3 w-full rounded-full bg-[#3b2a1a]/15 border border-[#3b2a1a]/30 overflow-hidden">
-              <div
-                className={`h-full transition-all duration-300 ${
-                  timerZero
-                    ? 'bg-[var(--danger)]'
-                    : timerUrgent
-                      ? 'bg-[var(--gold)]'
-                      : 'bg-[var(--success)]'
-                }`}
-                style={{ width: `${timerRatio}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Question Text (High-contrast large classroom readable) */}
-          <div className="rounded-2xl bg-white/95 border-2 border-[var(--ink)] p-4 sm:p-5 shadow-xs">
-            <p className="text-[clamp(1.05rem,1.85vw,1.95rem)] font-extrabold leading-snug text-[var(--ink)]">
-              {question.question}
-            </p>
-          </div>
-
-          {/* Answer Options */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="qm-options">
             {question.options.map((opt, idx) => {
               const isWrong = wrongIndices.includes(idx);
               const isCorrectOption = isResolved && idx === question.correctIndex;
-
-              let cardClass =
-                'bg-white/95 hover:bg-[#fff6d6] border-[var(--ink)] text-[var(--ink)] shadow-[0_4px_0_#3b2a1a]';
-              if (isCorrectOption) {
-                cardClass =
-                  'bg-[var(--success)] border-[var(--ink)] text-[var(--ink)] shadow-[0_4px_0_#14532d]';
-              } else if (isWrong) {
-                cardClass =
-                  'bg-red-50 border-red-400 text-red-800/75 line-through opacity-75 cursor-not-allowed';
-              } else if (isResolved) {
-                cardClass = 'bg-white/55 border-stone-400 text-stone-500 cursor-default';
-              }
-
+              const state = isCorrectOption ? 'correct' : isWrong ? 'wrong' : isResolved ? 'dim' : '';
               return (
                 <button
                   key={OPTION_LETTERS[idx]}
                   type="button"
                   onClick={() => handleOptionClick(idx)}
                   disabled={isResolved || isWrong}
-                  className={`flex items-start gap-3 text-left p-3.5 sm:p-4 rounded-2xl border-[2.5px] transition cursor-pointer active:translate-y-0.5 ${cardClass}`}
+                  className={`qm-option ${state}`}
                 >
-                  <span
-                    className={`w-9 h-9 rounded-xl font-display font-extrabold text-base sm:text-lg flex items-center justify-center border-2 border-[var(--ink)] shrink-0 ${
-                      isCorrectOption
-                        ? 'bg-white text-emerald-800'
-                        : isWrong
-                          ? 'bg-red-200 text-red-900'
-                          : 'bg-[var(--sea-deep)] text-[var(--gold)]'
-                    }`}
-                  >
-                    {OPTION_LETTERS[idx]}
-                  </span>
-                  <span className="flex-1 text-[clamp(0.95rem,1.25vw,1.3rem)] font-bold leading-snug pt-0.5">
-                    {opt}
-                  </span>
-                  {isCorrectOption && (
-                    <CheckCircle2 className="w-6 h-6 shrink-0 text-[var(--ink)] mt-0.5" />
-                  )}
-                  {isWrong && <XCircle className="w-6 h-6 shrink-0 text-[var(--danger)] mt-0.5" />}
+                  <span className="qm-letter">{isCorrectOption ? <Check /> : isWrong ? <X /> : OPTION_LETTERS[idx]}</span>
+                  <span className="qm-option-text">{opt}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Feedback Banner */}
-          {feedbackBanner && (
-            <div
-              className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm sm:text-base font-extrabold border-2 ${
-                isResolved
-                  ? 'bg-emerald-100 border-emerald-700 text-emerald-950'
-                  : 'bg-sky-100 border-[var(--sea-deep)] text-[var(--sea-deep)]'
-              }`}
-            >
-              {!isResolved && <Waves className="w-5 h-5 shrink-0 text-[var(--sea-mid)]" />}
-              <span>{feedbackBanner}</span>
+          {feedbackBanner && resolvedMode !== 'correct' && (
+            <div className={`qm-feedback ${isResolved ? 'ok' : 'warn'}`} key={feedbackBanner + wrongIndices.length}>
+              {feedbackBanner}
             </div>
           )}
 
-          {/* Award Team Box */}
           {resolvedMode === 'correct' && (
-            <div
-              ref={awardBoxRef}
-              className="rounded-2xl bg-[var(--sea-deep)] text-[var(--foam)] p-3.5 sm:p-4 space-y-2.5 border-2 border-[var(--ink)]"
-            >
-              <div className="text-sm sm:text-base font-extrabold text-[var(--gold)]">
-                Chọn tổ trả lời đúng để cộng +1 điểm:
-              </div>
-              <div className="flex flex-wrap gap-2">
+            <div ref={awardBoxRef} className="qm-award">
+              <div className="qm-award-label">Tổ nào trả lời đúng? Chọn để cộng +1 điểm</div>
+              <div className="qm-award-teams">
                 {teams.map((team, idx) => {
                   const active = selectedTeamId === team.id;
                   const flag = team.flag ?? TEAM_FLAGS[idx % TEAM_FLAGS.length];
@@ -416,13 +280,10 @@ export function QuestionModal({
                         sound.playClick();
                         setSelectedTeamId(team.id);
                       }}
-                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm sm:text-base font-extrabold border-2 transition cursor-pointer ${
-                        active
-                          ? 'bg-[var(--gold)] text-[var(--ink)] border-white scale-[1.03] shadow-md'
-                          : 'bg-white/12 hover:bg-white/22 text-white border-white/30'
-                      }`}
+                      className={`qm-team ${active ? 'active' : ''}`}
+                      style={{ ['--team' as string]: team.color }}
                     >
-                      <TeamFlagBadge color={team.color} flag={flag} className="w-6 h-6 shrink-0" />
+                      <TeamFlagBadge color={team.color} flag={flag} className="qm-team-flag" />
                       <span>{team.name.trim() || `Tổ ${idx + 1}`}</span>
                     </button>
                   );
@@ -433,11 +294,7 @@ export function QuestionModal({
                     sound.playClick();
                     setSelectedTeamId('__none__');
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-extrabold border-2 transition cursor-pointer ${
-                    selectedTeamId === '__none__'
-                      ? 'bg-[var(--parchment-light)] text-[var(--ink)] border-white'
-                      : 'bg-white/12 hover:bg-white/22 text-stone-200 border-white/30'
-                  }`}
+                  className={`qm-team none ${selectedTeamId === '__none__' ? 'active' : ''}`}
                 >
                   Không cộng điểm
                 </button>
@@ -446,23 +303,14 @@ export function QuestionModal({
           )}
         </div>
 
-        {/* Bottom Wooden Roller Footer */}
-        <div className="px-4 sm:px-6 py-3 bg-[var(--parchment-dark)]/45 border-t-2 border-[var(--ink)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <footer className="qm-foot">
           {!isResolved ? (
             <>
-              <button
-                type="button"
-                onClick={handleRevealAnswer}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border-2 border-[var(--ink)] text-xs sm:text-sm font-extrabold text-[var(--ink)] shadow-[0_2px_0_#3b2a1a] transition cursor-pointer"
-              >
-                <Eye className="w-4 h-4" />
+              <button type="button" onClick={handleRevealAnswer} className="game-btn ghost">
+                <Eye />
                 <span>Hiện đáp án &amp; đi tiếp</span>
               </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 rounded-xl bg-white/80 hover:bg-white border-2 border-[var(--ink)] text-xs sm:text-sm font-extrabold text-[var(--ink)] shadow-[0_2px_0_#3b2a1a] transition cursor-pointer"
-              >
+              <button type="button" onClick={onClose} className="game-btn ghost">
                 Quay lại bản đồ
               </button>
             </>
@@ -473,24 +321,25 @@ export function QuestionModal({
               onClick={() => {
                 sound.playShipAdvance();
                 const awarded =
-                  resolvedMode === 'correct' &&
-                  selectedTeamId &&
-                  selectedTeamId !== '__none__'
+                  resolvedMode === 'correct' && selectedTeamId && selectedTeamId !== '__none__'
                     ? selectedTeamId
                     : null;
                 onComplete(question.id, awarded);
               }}
-              className="w-full sm:w-auto ml-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--success)] hover:brightness-105 disabled:bg-stone-300 text-[var(--ink)] font-display font-extrabold text-base sm:text-lg border-2 border-[var(--ink)] shadow-[0_3px_0_#3b2a1a] transition cursor-pointer disabled:cursor-not-allowed"
+              className="game-btn green big qm-go"
             >
-              <Ship className="w-5 h-5" />
+              <Ship />
               <span>
                 {resolvedMode === 'correct' && selectedTeamId === null
-                  ? 'Hãy chọn tổ ở trên để tiến tàu'
-                  : 'Xác nhận & Tiến tàu +1 chặng'}
+                  ? 'Chọn tổ ở trên để tiến tàu'
+                  : 'Xác nhận & tiến tàu +1 chặng'}
               </span>
             </button>
           )}
-        </div>
+        </footer>
+
+        {resolvedMode === 'correct' && <div className="qm-stamp" aria-hidden="true">Chính xác!</div>}
+        {isShakingModal && <div className="qm-splash" aria-hidden="true" />}
       </div>
     </div>
   );

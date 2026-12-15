@@ -1,14 +1,15 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { QuestionModal } from './components/QuestionModal';
-import { ScoreboardBar } from './components/ScoreboardBar';
-import { SeaMapDesktop } from './components/SeaMapDesktop';
-import { SeaMapMobile } from './components/SeaMapMobile';
 import { SetupScreen } from './components/SetupScreen';
-import { TopBar } from './components/TopBar';
 import { VictoryScreen } from './components/VictoryScreen';
 import { QUESTIONS, TEAM_COLORS, TEAM_FLAGS } from './data/questions';
 import type { GamePhase, Team } from './types/game';
 import { sound } from './utils/sound';
+import { Stage } from './game/Stage';
+import { SeaScene } from './game/SeaScene';
+import { MapBoard } from './game/MapBoard';
+import { Hud } from './game/Hud';
+import { TeamDock } from './game/TeamDock';
 
 const STORAGE_KEY = 'vuot-song-gianh-doc-lap:v2';
 const LEGACY_STORAGE_KEY = 'vuot-song-gianh-doc-lap:v1';
@@ -264,8 +265,20 @@ export function App() {
   }
 
   return (
-    <div className="h-dvh w-full flex flex-col bg-[var(--sea-deep)] overflow-hidden">
-      <TopBar
+    <Stage>
+      <SeaScene />
+      <MapBoard
+        questions={QUESTIONS}
+        solvedIds={solvedIds}
+        activeQuestionId={activeQuestionId}
+        lastScoredTeam={lastScoredTeam}
+        onSelectQuestion={(id) => {
+          sound.playClick();
+          setActiveQuestionId(id);
+        }}
+        onDockVictory={handleDockVictory}
+      />
+      <Hud
         solvedCount={solvedIds.length}
         totalQuestions={QUESTIONS.length}
         soundEnabled={soundEnabled}
@@ -275,36 +288,7 @@ export function App() {
         onToggleFullscreen={handleToggleFullscreen}
         onResetGame={handleResetGame}
       />
-
-      <SeaMapDesktop
-        questions={QUESTIONS}
-        solvedIds={solvedIds}
-        activeQuestionId={activeQuestionId}
-        lastScoredTeam={lastScoredTeam}
-        teams={teams}
-        onSelectQuestion={(id) => {
-          sound.playClick();
-          setActiveQuestionId(id);
-        }}
-        onDockVictory={handleDockVictory}
-      />
-
-      <SeaMapMobile
-        questions={QUESTIONS}
-        solvedIds={solvedIds}
-        activeQuestionId={activeQuestionId}
-        onSelectQuestion={(id) => {
-          sound.playClick();
-          setActiveQuestionId(id);
-        }}
-        onDockVictory={handleDockVictory}
-      />
-
-      <ScoreboardBar
-        teams={teams}
-        lastScoredTeamId={lastScoredTeamId}
-        scorePulseKey={scorePulseKey}
-      />
+      <TeamDock teams={teams} lastScoredTeamId={lastScoredTeamId} scorePulseKey={scorePulseKey} />
 
       {activeQuestion && (
         <QuestionModal
@@ -317,7 +301,7 @@ export function App() {
           onComplete={handleCompleteQuestion}
         />
       )}
-    </div>
+    </Stage>
   );
 }
 
