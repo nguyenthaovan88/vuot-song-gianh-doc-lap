@@ -705,3 +705,4 @@
 .stage.compact .setup-card-head h2 { white-space: nowrap; }
 .stage.compact .victory-summary p { font-size: 25px; }
 .stage.compact .podium-name { font-size: 30px; }
+.world { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; margin: -450px 0 0 -800px; }

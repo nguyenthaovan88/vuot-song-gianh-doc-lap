@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useStageBox } from './Stage';
 
 const INK = '#2a1d10';
 
@@ -31,10 +32,43 @@ function Cloud({ x, y, s = 1, delay = 0 }: { x: number; y: number; s?: number; d
   );
 }
 
+// Cảnh phụ chỉ hiện trên màn rộng hơn 16:9 (hai bên bản đồ)
+function WideExtras() {
+  return (
+    <g>
+      <ellipse cx="1860" cy="560" rx="200" ry="120" fill="url(#sc-shoal)" />
+      <g transform="translate(1860 560)">
+        <path d="M-110 20c14-36 60-54 110-52s90 20 104 52c-34 18-180 18-214 0z" fill="url(#sc-sand)" stroke={INK} strokeWidth="4" />
+        <path d="M-70 8c18-22 46-30 72-28s48 12 58 28c-40 8-92 8-130 0z" fill="url(#sc-grass)" stroke={INK} strokeWidth="3" />
+      </g>
+      <Palm x={1830} y={570} s={0.9} />
+      <Palm x={1900} y={575} s={0.7} flip />
+      <g transform="translate(1780 820)">
+        <path d="M-40 10c4-22 20-34 40-34s34 12 40 34c-24 8-56 8-80 0z" fill="url(#sc-stone)" stroke={INK} strokeWidth="3" />
+      </g>
+      <g transform="translate(-180 330)">
+        <path d="M-50 12c6-26 26-40 50-40s42 14 50 40c-30 10-70 10-100 0z" fill="url(#sc-stone)" stroke={INK} strokeWidth="3.5" />
+        <path d="M-80 26q20-10 40 0t40 0 40 0 40 0" fill="none" stroke="#e8fbff" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
+      </g>
+      <g transform="translate(-260 140) rotate(-8)">
+        <path d="M-50 10c10-24 40-34 70-30l40 2c0 18-10 34-30 40-30 8-60 4-80-12z" fill="#5b3a1e" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M0-10l-6-60" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+        <path d="M-4-66c22 4 34 18 30 36l-26-4z" fill="#e9dcc0" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+      </g>
+      <Cloud x={-420} y={40} s={0.8} delay={-8} />
+      <Cloud x={1720} y={120} s={0.75} delay={-20} />
+    </g>
+  );
+}
+
 // Nền biển vẽ một lần: biển, bãi cạn, đất liền có pháo đài, Đảo Độc Lập, xác tàu, cá voi, mây
 export const SeaScene = memo(function SeaScene() {
+  const { sw, sh } = useStageBox();
+  const ox = (sw - 1600) / 2;
+  const oy = (sh - 900) / 2;
+  const full = { x: -ox, y: -oy, width: sw, height: sh };
   return (
-    <svg viewBox="0 0 1600 900" className="absolute inset-0 w-full h-full" aria-hidden="true">
+    <svg viewBox={`${-ox} ${-oy} ${sw} ${sh}`} className="absolute inset-0 w-full h-full" aria-hidden="true">
       <defs>
         <linearGradient id="sc-sea" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#1384a8" />
@@ -85,12 +119,12 @@ export const SeaScene = memo(function SeaScene() {
         </pattern>
       </defs>
 
-      <rect width="1600" height="900" fill="url(#sc-sea)" />
+      <rect {...full} fill="url(#sc-sea)" />
       <ellipse cx="800" cy="520" rx="520" ry="300" fill="url(#sc-deep)" />
 
       {/* lớp gợn sóng trôi chậm */}
       <g className="sea-drift">
-        <rect x="-220" y="-140" width="2040" height="1180" fill="url(#sc-ripples)" />
+        <rect x={-ox - 220} y={-oy - 140} width={sw + 440} height={sh + 280} fill="url(#sc-ripples)" />
       </g>
 
       {/* vệt sáng dưới nước */}
@@ -128,8 +162,16 @@ export const SeaScene = memo(function SeaScene() {
 
       {/* ĐẤT LIỀN + BẾN THUỘC ĐỊA */}
       <g>
-        <path d="M0 520c70-10 140 6 182 52 34 38 40 96 22 150-14 44-12 96-4 178H0z" fill="url(#sc-sand)" stroke={INK} strokeWidth="5" />
-        <path d="M0 545c56-6 112 10 146 46 26 30 30 76 16 118-10 34-10 80-4 191H0z" fill="url(#sc-grass)" stroke={INK} strokeWidth="4" />
+        <path d="M-1200 520H0c70-10 140 6 182 52 34 38 40 96 22 150-14 44-12 96-4 178H-1200z" fill="url(#sc-sand)" stroke={INK} strokeWidth="5" />
+        <path d="M-1200 545H0c56-6 112 10 146 46 26 30 30 76 16 118-10 34-10 80-4 191H-1200z" fill="url(#sc-grass)" stroke={INK} strokeWidth="4" />
+        {oy > 0 && (
+          <g>
+            <path d={`M-1200 898H200V${900 + oy}H-1200z`} fill="#ddb46a" />
+            <path d={`M200 898V${900 + oy}`} stroke={INK} strokeWidth="5" />
+            <path d={`M-1200 898H158V${900 + oy}H-1200z`} fill="#2c8a4c" />
+            <path d={`M158 898V${900 + oy}`} stroke={INK} strokeWidth="4" />
+          </g>
+        )}
         <path d="M20 760c20-30 60-40 90-30" fill="none" stroke="#1f6e3d" strokeWidth="5" strokeLinecap="round" opacity="0.6" />
         {/* cầu tàu */}
         <g>
@@ -244,7 +286,9 @@ export const SeaScene = memo(function SeaScene() {
       <Cloud x={1000} y={70} s={0.7} delay={-14} />
       <Cloud x={120} y={300} s={0.6} delay={-26} />
 
-      <rect width="1600" height="900" fill="url(#sc-vign)" />
+      {ox > 0 && <WideExtras />}
+
+      <rect {...full} fill="url(#sc-vign)" />
     </svg>
   );
 });

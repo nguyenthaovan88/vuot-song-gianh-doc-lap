@@ -107,7 +107,7 @@ export function MapBoard({
   }, [lens, solvedCount, docking, parkLen, place]);
 
   return (
-    <div className="absolute inset-0">
+    <div className="world">
       <svg viewBox="0 0 1600 900" className="absolute inset-0 w-full h-full" aria-hidden="true">
         <defs>
           <filter id="mb-glow" x="-10%" y="-10%" width="120%" height="120%">
