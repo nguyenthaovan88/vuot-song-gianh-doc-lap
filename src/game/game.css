@@ -648,3 +648,60 @@
 @media (prefers-reduced-motion: reduce) {
   .stage *, .stage *::before, .stage *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ===== Điện thoại ===== */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 820px) {
+  .stage { visibility: hidden; }
+  .rotate-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 24px;
+    text-align: center;
+    color: #ffd860;
+    font: 800 24px/1.3 'Baloo 2', 'Be Vietnam Pro', sans-serif;
+    text-shadow: 0 2px 0 #2a1d10;
+  }
+  .rotate-hint p { margin: 0; }
+  .rotate-phone {
+    width: 120px;
+    height: 200px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(#1d6fa5, #0b3a5b);
+    border: 6px solid #fbf1d6;
+    border-radius: 22px;
+    box-shadow: 0 6px 0 #2a1d10;
+    animation: rotate-phone 2.4s ease-in-out infinite;
+  }
+}
+@keyframes rotate-phone { 0%, 20% { transform: rotate(0); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+
+/* Màn nhỏ (điện thoại ngang): phóng to chữ và nút cho dễ đọc, dễ bấm */
+.stage.compact .station-label { width: 226px; font-size: 25px; }
+.stage.compact .hud-progress-label { font-size: 28px; }
+.stage.compact .brass-btn { width: 72px; height: 72px; }
+.stage.compact .brass-btn svg { width: 34px; height: 34px; }
+.stage.compact .team-name { font-size: 27px; }
+.stage.compact .team-name.long { font-size: 22px; }
+.stage.compact .game-btn { font-size: 30px; }
+.stage.compact .game-btn.small { font-size: 26px; padding: 10px 18px 7px; }
+.stage.compact .qm-kicker { font-size: 24px; }
+.stage.compact .qm-question { font-size: 38px; }
+.stage.compact .qm-option { font-size: 31px; }
+.stage.compact .qm-feedback { font-size: 27px; }
+.stage.compact .qm-award-label { font-size: 27px; }
+.stage.compact .qm-team { font-size: 26px; padding: 8px 16px 8px 8px; }
+.stage.compact .qm-team-flag { width: 40px; height: 40px; }
+.stage.compact .setup-sub { font-size: 30px; }
+.stage.compact .chip { font-size: 24px; }
+.stage.compact .team-input input { font-size: 28px; }
+.stage.compact .setup-card-head h2 { white-space: nowrap; }
+.stage.compact .victory-summary p { font-size: 25px; }
+.stage.compact .podium-name { font-size: 30px; }
