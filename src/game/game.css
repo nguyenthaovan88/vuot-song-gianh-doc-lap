@@ -706,3 +706,20 @@
 .stage.compact .victory-summary p { font-size: 25px; }
 .stage.compact .podium-name { font-size: 30px; }
 .world { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; margin: -450px 0 0 -800px; }
+
+/* Mã QR cho học sinh quét: chỉ hiện trên màn máy tính/máy chiếu */
+.setup-qr { position: absolute; left: 0; top: 470px; display: flex; align-items: center; gap: 22px; padding: 18px 26px 18px 18px; color: #2a1d10; }
+.setup-qr img { width: 250px; height: 250px; display: block; border: 4px solid #2a1d10; border-radius: 12px; background: #fff; image-rendering: pixelated; }
+.setup-qr-text { display: flex; flex-direction: column; gap: 8px; width: 250px; }
+.setup-qr-text b { font-family: 'Baloo 2', sans-serif; font-size: 34px; line-height: 1.05; color: #0b3a5b; }
+.setup-qr-text span { font-size: 17px; font-weight: 700; color: #6b3e1c; overflow-wrap: anywhere; }
+.setup-hero .setup-ship { left: 590px; top: 560px; }
+.setup-hero .setup-ship svg { width: 230px; height: auto; }
+.stage.compact .setup-qr { display: none; }
+.stage.compact .setup-hero .setup-ship { left: 160px; top: 540px; }
+.stage.compact .setup-hero .setup-ship svg { width: 300px; }
+@media (hover: none) and (pointer: coarse) and (max-width: 1100px) {
+  .setup-qr { display: none; }
+  .setup-hero .setup-ship { left: 160px; top: 540px; }
+  .setup-hero .setup-ship svg { width: 300px; }
+}

@@ -5,6 +5,7 @@ import { TeamFlagBadge } from './TeamFlagIcons';
 import { Stage } from '../game/Stage';
 import { SeaScene } from '../game/SeaScene';
 import { ShipArt } from '../game/Art';
+import qrUrl from '../assets/qr.png';
 
 interface SetupScreenProps {
   teams: Team[];
@@ -47,6 +48,13 @@ export function SetupScreen({
           <span className="chip">10 chặng · 10 vật thể</span>
           <span className="chip">15 giây suy nghĩ</span>
           <span className="chip">Đúng: +1 điểm, tàu tiến 1 chặng</span>
+        </div>
+        <div className="setup-qr parchment-card">
+          <img src={qrUrl} alt="Mã QR mở trò chơi trên điện thoại" />
+          <div className="setup-qr-text">
+            <b>Quét để chơi trên điện thoại</b>
+            <span>nguyenthaovan88.github.io/vuot-song-gianh-doc-lap</span>
+          </div>
         </div>
         <div className="setup-ship">
           <ShipArt size={300} />
